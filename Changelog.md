@@ -31,6 +31,19 @@ nx affected -t test
 npx nx run-many -t build
 # deploy
 nx affected -t deploy
+# view nx cloud
+nx connect
+nx login
 ```
 - Update each lib and application's project.json tags to enforce `@nx/enforce-module-boundaries` dependency constraints
 - In eslint.config.js, remove any .js and .jsx extensions, and add them to the `disabled` list
+- Install nx cloud github app to get it to connect to my repo: https://github.com/apps/nx-cloud
+  - Fix nx cloud auth errors due to not having access token. Create it on NX cloud version control integrations. Add it as a repository secret in the github actions settings. Update the ci.yml to reference that secret as an environment variable.
+  - nx login is just to locally access nx cloud. it creates a personal token and tries to save it somewhere on device.
+  - Tried lots of things to get CI builds to work. If it fails, switch to:
+```
+run: rm -rf node_modules package-lock.json
+run: npm install --legacy-peer-deps
+run: npx nx reset
+run: npx nx affected -t lint test build e2e-ci --base=main --head=HEAD --verbose
+```
